@@ -132,6 +132,18 @@ jobs:
         with:
           version: ${{ env.LLVM_VERSION }}
 
+      # New windows runner images ship Git bash without `unzip`, which makes
+      # subosito/flutter-action's setup.sh fail to extract the SDK (it silently
+      # reports success) and leaves `flutter` off PATH. Install it via choco.
+      - name: Provide unzip for flutter-action
+        shell: pwsh
+        run: |
+          choco install -y unzip
+          if (-not (Get-Command unzip -ErrorAction SilentlyContinue)) {
+            Write-Error "unzip still not available after choco install"
+            exit 1
+          }
+
       - name: Install flutter
         id: flutter
         # arm64 builds with FLUTTER_WINDOWS_ARM_VERSION (>=3.44); x64 stays on FLUTTER_VERSION.
